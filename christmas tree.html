@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Merry Christmas</title>
+<style>
+  *{box-sizing:border-box} html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#061426;font-family:Arial,sans-serif}
+  canvas{display:block;width:100%;height:100%}
+  #controls{position:fixed;top:18px;right:18px;z-index:2;display:flex;gap:8px}
+  button{border:1px solid rgba(255,255,255,.55);border-radius:999px;background:rgba(9,31,53,.72);color:#fff;padding:10px 15px;font-weight:700;cursor:pointer;backdrop-filter:blur(8px)}
+  button:hover{background:rgba(31,83,104,.85)}
+  #hint{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);color:#d9f5ff;font-size:13px;text-align:center;opacity:.85}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="controls"><button id="music">▶ Bật nhạc</button><button id="snow">❄ Tuyết: Bật</button></div>
+<div id="hint">Chạm vào màn hình để bật nhạc và đèn Giáng sinh</div>
+<script>
+const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
+let W,H,dpr,particles=[],snowOn=true,t=0,audioCtx,musicTimer,musicOn=false;
+const bulbs=[['#ff4d6d',-.12,.36],['#ffd54a',.10,.31],['#52d9ff',-.23,.22],['#b388ff',.24,.19],['#ff9f43',-.07,.12],['#ff4d6d',.29,.07],['#52d9ff',-.34,-.03],['#ffd54a',.02,-.05],['#ff7096',.35,-.10],['#b388ff',-.18,-.18],['#52d9ff',.18,-.22],['#ff9f43',-.39,-.29],['#ffd54a',-.03,-.31],['#ff4d6d',.40,-.33]];
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);particles=Array.from({length:110},()=>({x:Math.random()*W,y:Math.random()*H,r:.7+Math.random()*2.2,v:.4+Math.random()*1.5,w:Math.random()*6.28}));}
+addEventListener('resize',resize);resize();
+function poly(points,fill,stroke){ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);points.slice(1).forEach(p=>ctx.lineTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();}}
+function star(x,y,r){let p=[];for(let i=0;i<10;i++){let a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.42:r;p.push([x+Math.cos(a)*rr,y+Math.sin(a)*rr]);}ctx.save();ctx.shadowColor='#ffd84d';ctx.shadowBlur=22+8*Math.sin(t*.05);poly(p,'#ffd84d','#fff3ad');ctx.restore();}
+function gift(x,y,w,h,c,r){ctx.save();ctx.shadowColor='rgba(0,0,0,.25)';ctx.shadowBlur=12;ctx.fillStyle=c;ctx.fillRect(x,y,w,h);ctx.fillStyle=r;ctx.fillRect(x+w*.43,y,w*.14,h);ctx.fillRect(x,y+h*.38,w,h*.15);ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=2;ctx.strokeRect(x,y,w,h);ctx.beginPath();ctx.ellipse(x+w*.39,y-4,w*.16,h*.16,-.35,0,Math.PI*2);ctx.ellipse(x+w*.61,y-4,w*.16,h*.16,.35,0,Math.PI*2);ctx.fillStyle=r;ctx.fill();ctx.restore();}
+function tree(){const cx=W/2,base=Math.min(H*.78,690),s=Math.min(W/900,H/850);ctx.fillStyle='#70452d';ctx.fillRect(cx-38*s,base-20*s,76*s,120*s);
+ const layers=[[250,150,230,'#199456'],[180,220,330,'#148650'],[105,295,430,'#10794a'],[25,370,540,'#0d6b43'],[-60,445,650,'#0b5d3b']];
+ layers.forEach(([dy,hh,ww,c],i)=>{let y=base-dy*s,half=ww*s/2;let pts=[[cx,y-hh*s],[cx-half*.28,y-hh*s*.55],[cx-half*.18,y-hh*s*.57],[cx-half*.6,y-hh*s*.27],[cx-half*.43,y-hh*s*.31],[cx-half,y],[cx-half*.65,y-4*s],[cx-half*.4,y+9*s],[cx,y-2*s],[cx+half*.4,y+9*s],[cx+half*.65,y-4*s],[cx+half,y],[cx+half*.43,y-hh*s*.31],[cx+half*.6,y-hh*s*.27],[cx+half*.18,y-hh*s*.57],[cx+half*.28,y-hh*s*.55]];poly(pts,c,'#07452e');});
+ const top=base-480*s;star(cx,top-55*s,44*s);
+ ctx.lineWidth=3*s;['#f7d154','#f6a6c1','#f7d154','#f6a6c1'].forEach((c,i)=>{let yy=top+(95+i*95)*s,ww=(170+i*105)*s;ctx.beginPath();ctx.moveTo(cx-ww/2,yy);ctx.quadraticCurveTo(cx,yy+40*s,cx+ww/2,yy);ctx.strokeStyle=c;ctx.stroke();});
+ bulbs.forEach((b,i)=>{let x=cx+b[1]*650*s,y=top+(b[2]+.12)*720*s,glow=.55+.45*Math.sin(t*.09+i);ctx.save();ctx.shadowColor=b[0];ctx.shadowBlur=(12+15*glow)*s;ctx.beginPath();ctx.arc(x,y,(6+3*glow)*s,0,7);ctx.fillStyle=b[0];ctx.fill();ctx.restore();});
+ gift(cx-250*s,base+35*s,105*s,72*s,'#d73655','#ffd75e');gift(cx-135*s,base+20*s,125*s,92*s,'#397cc0','#fff');gift(cx+30*s,base+25*s,130*s,88*s,'#8b5ac2','#ffd75e');gift(cx+170*s,base+43*s,100*s,68*s,'#f08a32','#d93655');
+ ctx.textAlign='center';ctx.font=`bold ${Math.max(28,42*s)}px Arial`;ctx.fillStyle='#fff';ctx.shadowColor='#52d9ff';ctx.shadowBlur=12;ctx.fillText('MERRY CHRISTMAS',cx,Math.min(H-42,base+158*s));ctx.shadowBlur=0;}
+function draw(){t++;let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#061426');g.addColorStop(1,'#0b2940');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff4c7';ctx.beginPath();ctx.arc(W*.12,H*.15,45,0,7);ctx.fill();ctx.fillStyle='#061426';ctx.beginPath();ctx.arc(W*.135,H*.138,45,0,7);ctx.fill();tree();if(snowOn)particles.forEach(p=>{p.y+=p.v;p.x+=Math.sin(t*.015+p.w)*.25;if(p.y>H){p.y=-5;p.x=Math.random()*W}ctx.globalAlpha=.5+p.r/5;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();});ctx.globalAlpha=1;requestAnimationFrame(draw);}draw();
+const melody=[659,659,659,659,659,659,659,784,523,587,659,698,698,698,698,698,659,659,659,659,587,587,659,587,784];
+function note(freq,start,dur){let o=audioCtx.createOscillator(),gain=audioCtx.createGain();o.type='triangle';o.frequency.value=freq;gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(.12,start+.02);gain.gain.exponentialRampToValueAtTime(.0001,start+dur);o.connect(gain).connect(audioCtx.destination);o.start(start);o.stop(start+dur+.03);}
+function playLoop(){if(!musicOn)return;let now=audioCtx.currentTime+.05;melody.forEach((f,i)=>note(f,now+i*.24,.19));musicTimer=setTimeout(playLoop,melody.length*240+500);}
+async function toggleMusic(){if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();await audioCtx.resume();musicOn=!musicOn;document.getElementById('music').textContent=musicOn?'⏸ Tắt nhạc':'▶ Bật nhạc';if(musicOn)playLoop();else clearTimeout(musicTimer);}
+document.getElementById('music').onclick=e=>{e.stopPropagation();toggleMusic()};document.getElementById('snow').onclick=e=>{e.stopPropagation();snowOn=!snowOn;e.target.textContent=`❄ Tuyết: ${snowOn?'Bật':'Tắt'}`};canvas.onclick=()=>{if(!musicOn)toggleMusic()};
+</script></body></html>
